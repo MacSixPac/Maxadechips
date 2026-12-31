@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Maxadechips – Smak & Påsdesign</title>
-  <!-- Bibliotek för att spara chipspåsen som bild -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     body {
@@ -57,6 +56,11 @@
       font-size: 15px;
       background: #fff;
     }
+    .row input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      width: auto;
+    }
     button, .btn-link {
       padding: 10px 14px;
       border: none;
@@ -98,6 +102,7 @@
       border-radius: 999px;
       border: 1px solid #d4a373;
       background: #fff;
+      color: #2c1e16;
       font-size: 13px;
       font-weight: 500;
     }
@@ -142,96 +147,4 @@
       justify-content: space-between;
       align-items: center;
       text-align: center;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
-      border-top: 10px dashed rgba(255, 255, 255, 0.45);
-      border-bottom: 10px dashed rgba(255, 255, 255, 0.45);
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    .bag-brand {
-      font-size: 11px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      opacity: 0.85;
-    }
-    .bag-title {
-      font-size: 20px;
-      font-weight: 800;
-      margin: 6px 0;
-      word-break: break-word;
-    }
-    .bag-flavors {
-      font-size: 13px;
-      line-height: 1.35;
-      background: rgba(255, 255, 255, 0.2);
-      padding: 8px;
-      border-radius: 10px;
-      width: 100%;
-      margin-bottom: 8px;
-    }
-    .draw-box {
-      position: relative;
-      width: 210px;
-      height: 135px;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      background: rgba(255, 255, 255, 0.12);
-      margin: 4px auto 8px;
-    }
-    .bag-uploaded-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      pointer-events: none;
-      display: none;
-    }
-    #bag-canvas {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      cursor: crosshair;
-    }
-    .bag-slogan {
-      font-size: 12px;
-      font-style: italic;
-      opacity: 0.92;
-    }
-    .summary-box {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #f2e6dc;
-      font-size: 14px;
-      white-space: pre-line;
-    }
-    .hidden {
-      display: none;
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="top-bar">
-      <a href="#" id="home-link-top" class="back-home-link">← Tillbaka till hemsidan</a>
-    </div>
-
-    <!-- STEG 1: SMAK -->
-    <div id="step-flavor">
-      <h2>Steg 1: Skapa din smak</h2>
-
-      <label for="flavor-search"><strong>Sök eller skriv in en egen smak/krydda:</strong></label>
-      <div class="row" style="margin-top: 6px;">
-        <input type="text" id="flavor-search" placeholder="T.ex. oregano, tryffel, chili, rosmarin...">
-        <button type="button" id="add-custom-btn" class="btn-secondary">+ Lägg till</button>
-      </div>
-
-      <div id="suggestions" class="chips"></div>
-
-      <div><strong>Valda smaker (<span id="count">0</span>/4):</strong></div>
-      <div id="selected-list" class="chips"></div>
-
-      <label for="bag-name"><strong>Namn på
+      box-shadow: 0 10px 24px rgba(0, 0, 0,
