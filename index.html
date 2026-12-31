@@ -21,19 +21,6 @@
       padding: 20px;
       box-sizing: border-box;
     }
-    .top-bar {
-      margin-bottom: 12px;
-    }
-    .back-home-link {
-      display: inline-block;
-      padding: 7px 12px;
-      background: #e8ddd3;
-      color: #2c1e16;
-      text-decoration: none;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
     h2, h3 {
       margin-top: 0;
       color: #5c3a21;
@@ -53,11 +40,6 @@
       font-size: 15px;
       background: #fff;
     }
-    .row input[type="text"] {
-      flex: 1;
-      min-width: 180px;
-      width: auto;
-    }
     button {
       padding: 10px 14px;
       border: none;
@@ -70,12 +52,6 @@
       background: #9c5a52;
       color: #fff;
       width: 100%;
-    }
-    .btn-save {
-      background: #2d6a4f;
-      color: #fff;
-      width: 100%;
-      margin-top: 10px;
     }
     .btn-secondary {
       background: #e8ddd3;
@@ -96,7 +72,6 @@
       border-radius: 999px;
       border: 1px solid #d4a373;
       background: #fff;
-      color: #2c1e16;
       font-size: 13px;
       font-weight: 500;
     }
@@ -214,10 +189,6 @@
 </head>
 <body>
   <div class="app">
-    <div class="top-bar">
-      <a href="#" id="home-link" class="back-home-link">← Tillbaka till hemsidan</a>
-    </div>
-
     <!-- STEG 1: SMAK -->
     <div id="step-flavor">
       <h2>Steg 1: Skapa din smak</h2>
@@ -237,7 +208,6 @@
       <input type="text" id="bag-name" placeholder="T.ex. Sommarkväll Extra" style="margin: 6px 0 16px;">
 
       <button type="button" id="to-design-btn" class="btn-primary">Gå vidare till att designa påsen →</button>
-      <button type="button" id="save-flavor-step1-btn" class="btn-save">Spara smak till originalhemsidan →</button>
     </div>
 
     <!-- STEG 2: PÅSDESIGN -->
@@ -292,16 +262,11 @@
         <button type="button" id="finish-btn" class="btn-primary" style="flex: 2;">Klar med designen</button>
       </div>
 
-      <button type="button" id="save-flavor-step2-btn" class="btn-save">Spara smak till originalhemsidan →</button>
-
       <div id="final-summary" class="summary-box hidden"></div>
     </div>
   </div>
 
   <script>
-    const ORIGINAL_WEBSITE_URL = "https://www.maxadechips.se";
-    document.getElementById("home-link").href = ORIGINAL_WEBSITE_URL;
-
     const flavors = [
       // Grundsmaker & ostar
       "Havssalt", "Gräddfil", "Lök", "Dill", "Cheddarost", "Parmesan",
@@ -355,8 +320,8 @@
 
     function getPointerPos(e) {
       const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       return {
         x: ((clientX - rect.left) / rect.width) * canvas.width,
         y: ((clientY - rect.top) / rect.height) * canvas.height
@@ -426,9 +391,8 @@
 
     function renderSuggestions(query = "") {
       suggestionsEl.innerHTML = "";
-      const q = (query || "").trim().toLowerCase();
       const filtered = flavors
-        .filter(f => f.toLowerCase().includes(q) && !state.selected.includes(f))
+        .filter(f => f.toLowerCase().includes(query.toLowerCase()) && !state.selected.includes(f))
         .slice(0, 24);
 
       filtered.forEach(flavor => {
@@ -454,14 +418,13 @@
           if (i > -1) state.selected.splice(i, 1);
           renderSelected();
           renderSuggestions(searchInput.value);
-          updateBagPreview();
         };
         selectedEl.appendChild(tag);
       });
     }
 
     function addFlavor(rawFlavor) {
-      const clean = (rawFlavor || "").trim();
+      const clean = rawFlavor.trim();
       if (!clean || state.selected.includes(clean)) return;
       if (state.selected.length >= 4) {
         alert("Du kan max välja 4 smaker.");
@@ -471,7 +434,6 @@
       searchInput.value = "";
       renderSelected();
       renderSuggestions("");
-      updateBagPreview();
     }
 
     function updateBagPreview() {
@@ -485,31 +447,6 @@
         ? "Smaker: " + state.selected.join(", ")
         : "Inga smaker valda ännu";
       previewSlogan.textContent = state.slogan || "Din egen smak, din egen påse";
-    }
-
-    function saveFlavorToOriginalSite() {
-      if (state.selected.length === 0) {
-        alert("Välj minst en smak innan du sparar till originalhemsidan.");
-        return;
-      }
-      updateBagPreview();
-      const bagName = state.bagName || "Namnlös drömpåse";
-      const payload = {
-        bagName: bagName,
-        flavors: state.selected.slice(),
-        slogan: state.slogan,
-        savedAt: new Date().toISOString()
-      };
-      try {
-        localStorage.setItem("maxadechips_saved_flavor", JSON.stringify(payload));
-      } catch (e) {}
-
-      const params = new URLSearchParams({
-        pase: bagName,
-        smaker: state.selected.join(", ")
-      });
-      const sep = ORIGINAL_WEBSITE_URL.indexOf("?") === -1 ? "?" : "&";
-      window.location.href = ORIGINAL_WEBSITE_URL + sep + params.toString();
     }
 
     searchInput.addEventListener("input", () => renderSuggestions(searchInput.value));
@@ -553,9 +490,6 @@
         "Slogan: " + (state.slogan || "Ingen egen slogan") + "\n" +
         "Bild uppladdad: " + (state.hasImage ? "Ja" : "Nej");
     };
-
-    document.getElementById("save-flavor-step1-btn").onclick = saveFlavorToOriginalSite;
-    document.getElementById("save-flavor-step2-btn").onclick = saveFlavorToOriginalSite;
 
     renderSelected();
     renderSuggestions();
