@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maxadechips – Smak & Påsdesign</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f7f2ec;
+      color: #2c1e16;
+      margin: 0;
+      padding: 20px;
+    }
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #fffaf5;
+      border: 2px solid #d4a373;
+      border-radius: 14px;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    h2, h3 {
+      margin-top: 0;
+      color: #5c3a21;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #c9b7a6;
+      border-radius: 8px;
+      font-size: 15px;
+      background: #fff;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #9c5a52;
+      color: #fff;
+      width: 100%;
+    }
+    .btn-secondary {
+      background: #e8ddd3;
+      color: #2c1e16;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 16px;
+    }
+    .chip-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #d4a373;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .selected-tag {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: #5c3a21;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .swatches {
+      display: flex;
+      gap: 10px;
+      margin: 8px 0 16px;
+    }
+    .swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+    .swatch.active {
+      border-color: #2c1e16;
+      transform: scale(1.08);
+    }
+    .bag-preview-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 18px 0;
+    }
+    .bag {
+      width: 240px;
+      min-height: 310px;
+      border-radius: 18px;
+      padding: 20px 16px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      border-top: 10px dashed rgba(255, 255, 255, 0.45);
+      border-bottom: 10px dashed rgba(255, 255, 255, 0.45);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .bag-brand {
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+    .bag-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 8px 0;
+      word-break: break-word;
+    }
+    .bag-flavors {
+      font-size: 14px;
+      line-height: 1.4;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 10px;
+      border-radius: 10px;
+      width: 100%;
+    }
+    .bag-slogan {
+      font-size: 13px;
+      font-style: italic;
+      opacity: 0.9;
+    }
+    .summary-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f2e6dc;
+      font-size: 14px;
+      white-space: pre-line;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- STEG 1: SMAK -->
+    <div id="step-flavor">
+      <h2>Steg 1: Skapa din smak</h2>
+
+      <label for="flavor-search"><strong>Sök eller skriv in en egen smak/krydda:</strong></label>
+      <div class="row" style="margin-top: 6px;">
+        <input type="text" id="flavor-search" placeholder="T.ex. oregano, tryffel, chili, rosmarin...">
+        <button type="button" id="add-custom-btn" class="btn-secondary">+ Lägg till</button>
+      </div>
+
+      <div id="suggestions" class="chips"></div>
+
+      <div><strong>Valda smaker (<span id="count">0</span>/4):</strong></div>
+      <div id="selected-list" class="chips"></div>
+
+      <label for="bag-name"><strong>Namn på din chipspåse:</strong></label>
+      <input type="text" id="bag-name" placeholder="T.ex. Sommarkväll Extra" style="margin: 6px 0 16px;">
+
+      <button type="button" id="to-design-btn" class="btn-primary">Gå vidare till att designa påsen →</button>
+    </div>
+
+    <!-- STEG 2: PÅSDESIGN -->
+    <div id="step-design" class="hidden">
+      <h2>Steg 2: Designa din påse</h2>
+
+      <label><strong>Välj färg på påsen:</strong></label>
+      <div class="swatches" id="color-swatches">
+        <button type="button" class="swatch active" data-bg="#9c5a52" data-fg="#ffffff" style="background:#9c5a52;" aria-label="Rödbrun"></button>
+        <button type="button" class="swatch" data-bg="#e09f3e" data-fg="#1f160e" style="background:#e09f3e;" aria-label="Guldgul"></button>
+        <button type="button" class="swatch" data-bg="#2d6a4f" data-fg="#ffffff" style="background:#2d6a4f;" aria-label="Grön"></button>
+        <button type="button" class="swatch" data-bg="#1d3557" data-fg="#ffffff" style="background:#1d3557;" aria-label="Mörkblå"></button>
+        <button type="button" class="swatch" data-bg="#f4a261" data-fg="#1f160e" style="background:#f4a261;" aria-label="Orange"></button>
+        <button type="button" class="swatch" data-bg="#222222" data-fg="#ffffff" style="background:#222222;" aria-label="Svart"></button>
+      </div>
+
+      <label for="bag-slogan"><strong>Slogan eller text på påsen:</strong></label>
+      <input type="text" id="bag-slogan" placeholder="T.ex. Knaprigt hela kvällen!" style="margin: 6px 0 14px;">
+
+      <div class="bag-preview-wrap">
+        <div id="bag-preview" class="bag" style="background:#9c5a52; color:#ffffff;">
+          <div class="bag-brand">MAXADECHIPS</div>
+          <div>
+            <div id="preview-title" class="bag-title">Drömpåsen</div>
+            <div id="preview-flavors" class="bag-flavors">Inga smaker valda ännu</div>
+          </div>
+          <div id="preview-slogan" class="bag-slogan">Din egen smak, din egen påse</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button type="button" id="back-to-flavor-btn" class="btn-secondary" style="flex: 1;">← Ändra smaker</button>
+        <button type="button" id="finish-btn" class="btn-primary" style="flex: 2;">Klar med designen</button>
+      </div>
+
+      <div id="final-summary" class="summary-box hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    const flavors = [
+      // Grundsmaker & ostar
+      "Havssalt", "Gräddfil", "Lök", "Dill", "Cheddarost", "Parmesan",
+      "Fetaost", "Getost", "Blåmögelost", "Vitlök", "Smör",
+      // Kryddor & örter
+      "Oregano", "Paprika", "Rökt paprika", "Svartpeppar", "Vitpeppar",
+      "Cayennepeppar", "Spiskummin", "Gurkmeja", "Curry", "Kanel",
+      "Kardemumma", "Ingefära", "Rosmarin", "Timjan", "Basilika",
+      "Koriander", "Persilja", "Mynta", "Dragon", "Salvia", "Fänkål",
+      // Hetta, syra & såser
+      "Chili", "Jalapeño", "Sriracha", "Wasabi", "Lime", "Citron",
+      "Vinäger", "Äppelcidervinäger", "BBQ", "Senap", "Dijonsenap",
+      "Honung", "Söt chili", "Ketchup", "Tryffel", "Bacon", "Pesto",
+      // Frukt & annat kul
+      "Avokado", "Mango", "Ananas", "Karamell", "Lakrits", "Choklad"
+    ];
+
+    const state = {
+      selected: [],
+      bagName: "",
+      bagBg: "#9c5a52",
+      bagFg: "#ffffff",
+      slogan: ""
+    };
+
+    const stepFlavor = document.getElementById("step-flavor");
+    const stepDesign = document.getElementById("step-design");
+    const searchInput = document.getElementById("flavor-search");
+    const suggestionsEl = document.getElementById("suggestions");
+    const selectedEl = document.getElementById("selected-list");
+    const countEl = document.getElementById("count");
+    const bagNameInput = document.getElementById("bag-name");
+    const sloganInput = document.getElementById("bag-slogan");
+    const bagPreview = document.getElementById("bag-preview");
+    const previewTitle = document.getElementById("preview-title");
+    const previewFlavors = document.getElementById("preview-flavors");
+    const previewSlogan = document.getElementById("preview-slogan");
+    const finalSummary = document.getElementById("final-summary");
+
+    function saveState() {
+      try {
+        localStorage.setItem("maxadechips_state", JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("maxadechips_state");
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.selected)) state.selected = parsed.selected.slice(0, 4);
+        if (typeof parsed.bagName === "string") state.bagName = parsed.bagName;
+        if (typeof parsed.bagBg === "string") state.bagBg = parsed.bagBg;
+        if (typeof parsed.bagFg === "string") state.bagFg = parsed.bagFg;
+        if (typeof parsed.slogan === "string") state.slogan = parsed.slogan;
+        bagNameInput.value = state.bagName;
+        sloganInput.value = state.slogan;
+      } catch (e) {}
+    }
+
+    function renderSuggestions(query = "") {
+      suggestionsEl.innerHTML = "";
+      const filtered = flavors
+        .filter(f => f.toLowerCase().includes(query.toLowerCase()) && !state.selected.includes(f))
+        .slice(0, 24);
+
+      filtered.forEach(flavor => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn";
+        btn.textContent = "+ " + flavor;
+        btn.onclick = () => addFlavor(flavor);
+        suggestionsEl.appendChild(btn);
+      });
+    }
+
+    function renderSelected() {
+      selectedEl.innerHTML = "";
+      countEl.textContent = state.selected.length;
+      state.selected.forEach(flavor => {
+        const tag = document.createElement("button");
+        tag.type = "button";
+        tag.className = "selected-tag";
+        tag.textContent = flavor + " ✕";
+        tag.onclick = () => {
+          const i = state.selected.indexOf(flavor);
+          if (i > -1) state.selected.splice(i, 1);
+          saveState();
+          renderSelected();
+          renderSuggestions(searchInput.value);
+        };
+        selectedEl.appendChild(tag);
+      });
+    }
+
+    function addFlavor(rawFlavor) {
+      const clean = rawFlavor.trim();
+      if (!clean || state.selected.includes(clean)) return;
+      if (state.selected.length >= 4) {
+        alert("Du kan max välja 4 smaker.");
+        return;
+      }
+      state.selected.push(clean);
+      searchInput.value = "";
+      saveState();
+      renderSelected();
+      renderSuggestions("");
+    }
+
+    function updateBagPreview() {
+      state.bagName = bagNameInput.value.trim();
+      state.slogan = sloganInput.value.trim();
+      saveState();
+
+      bagPreview.style.background = state.bagBg;
+      bagPreview.style.color = state.bagFg;
+      previewTitle.textContent = state.bagName || "Namnlös drömpåse";
+      previewFlavors.textContent = state.selected.length
+        ? "Smaker: " + state.selected.join(", ")
+        : "Inga smaker valda ännu";
+      previewSlogan.textContent = state.slogan || "Din egen smak, din egen påse";
+    }
+
+    searchInput.addEventListener("input", () => renderSuggestions(searchInput.value));
+    document.getElementById("add-custom-btn").onclick = () => addFlavor(searchInput.value);
+    bagNameInput.addEventListener("input", updateBagPreview);
+    sloganInput.addEventListener("input", updateBagPreview);
+
+    document.getElementById("to-design-btn").onclick = () => {
+      if (state.selected.length === 0) {
+        alert("Välj minst en smak innan du går vidare till påsdesignen.");
+        return;
+      }
+      updateBagPreview();
+      stepFlavor.classList.add("hidden");
+      stepDesign.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.getElementById("back-to-flavor-btn").onclick = () => {
+      stepDesign.classList.add("hidden");
+      stepFlavor.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    document.querySelectorAll(".swatch").forEach(swatch => {
+      swatch.onclick = () => {
+        document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
+        swatch.classList.add("active");
+        state.bagBg = swatch.dataset.bg;
+        state.bagFg = swatch.dataset.fg;
+        updateBagPreview();
+      };
+    });
+
+    document.getElementById("finish-btn").onclick = () => {
+      updateBagPreview();
+      finalSummary.classList.remove("hidden");
+      finalSummary.textContent =
+        "Påsnamn: " + (state.bagName || "Namnlös drömpåse") + "\n" +
+        "Smaker: " + state.selected.join(", ") + "\n" +
+        "Slogan: " + (state.slogan || "Ingen egen slogan") + "\n" +
+        "Påsfärg: " + state.bagBg;
+    };
+
+    loadState();
+    renderSelected();
+    renderSuggestions();
+    updateBagPreview();
+  </script>
+</body>
+</html>
